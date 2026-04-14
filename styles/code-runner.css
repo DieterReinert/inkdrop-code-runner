@@ -1,0 +1,110 @@
+.code-runner {
+  margin: 1rem 0 1.5rem;
+  border: 1px solid var(--base-border-color, rgba(127, 127, 127, 0.25));
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--editor-background-color, rgba(0, 0, 0, 0.06));
+}
+
+.code-runner__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border-bottom: 1px solid var(--base-border-color, rgba(127, 127, 127, 0.2));
+  background: var(--side-bar-background-color, rgba(0, 0, 0, 0.08));
+}
+
+.code-runner__meta,
+.code-runner__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.code-runner__language,
+.code-runner__runtime,
+.code-runner__duration {
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.code-runner__button {
+  appearance: none;
+  border: none;
+  border-radius: 999px;
+  padding: 0.35rem 0.8rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+  background: var(--text-color-success, #2f9e44);
+  color: #fff;
+}
+
+.code-runner__button[disabled] {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.code-runner__button--secondary {
+  background: transparent;
+  color: inherit;
+  border: 1px solid currentColor;
+}
+
+.code-runner__fallback {
+  margin: 0;
+  padding: 1rem;
+}
+
+.code-runner__output {
+  padding: 0.9rem;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.code-runner__status {
+  font-size: 0.92rem;
+  opacity: 0.78;
+}
+
+.code-runner__panel {
+  border-radius: 8px;
+  background: rgba(127, 127, 127, 0.08);
+  overflow: hidden;
+}
+
+.code-runner__panel--error {
+  border: 1px solid rgba(220, 53, 69, 0.35);
+}
+
+.code-runner__panel-title {
+  padding: 0.55rem 0.75rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid rgba(127, 127, 127, 0.15);
+  opacity: 0.75;
+}
+
+.code-runner__entry {
+  margin: 0;
+  padding: 0.75rem;
+  font-size: 0.9rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-x: auto;
+  background: transparent;
+}
+
+.code-runner__entry--stderr,
+.code-runner__entry--error {
+  color: var(--text-color-error, #e03131);
+}
+
+.code-runner__entry--result {
+  color: var(--text-color-info, inherit);
+}

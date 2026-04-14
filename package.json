@@ -1,0 +1,42 @@
+{
+  "name": "code-runner",
+  "main": "./lib/index.js",
+  "version": "0.1.0",
+  "description": "Run JavaScript and Python code blocks in Inkdrop notes",
+  "keywords": [
+    "inkdrop",
+    "javascript",
+    "python",
+    "code-runner"
+  ],
+  "author": "Dieter Reinert",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/DieterReinert/inkdrop-code-runner.git"
+  },
+  "homepage": "https://github.com/DieterReinert/inkdrop-code-runner#readme",
+  "bugs": {
+    "url": "https://github.com/DieterReinert/inkdrop-code-runner/issues"
+  },
+  "license": "MIT",
+  "engines": {
+    "inkdrop": ">=5.8.0 <7.0.0"
+  },
+  "styleSheets": [
+    "styles/code-runner.css"
+  ],
+  "files": [
+    "lib",
+    "styles"
+  ],
+  "scripts": {
+    "build": "node ./scripts/build.mjs",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "pyodide": "^0.29.3"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.0"
+  }
+}
