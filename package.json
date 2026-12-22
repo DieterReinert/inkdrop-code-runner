@@ -1,6 +1,5 @@
 {
   "name": "code-runner",
-  "private": true,
   "type": "module",
   "version": "0.2.0",
   "description": "Run JavaScript and Python code blocks in Inkdrop notes",
@@ -23,34 +22,15 @@
   "styleSheets": [
     "code-runner.css"
   ],
-  "scripts": {
-    "build": "node ./scripts/build.mjs",
-    "build:legacy": "node scripts/build.mjs legacy",
-    "build:modern": "node scripts/build.mjs modern",
-    "test": "node --test test/*.test.mjs",
-    "test:baseline": "node test/baseline.mjs",
-    "test:registry": "node test/registry.mjs",
-    "test:archives": "node test/archives.mjs",
-    "test:integration": "node test/integration.mjs",
-    "test:generated": "node --test test/generated.test.mjs",
-    "test:desktop": "node test/desktop.mjs",
-    "test:mutation": "node test/mutation.mjs",
-    "test:performance": "node test/integration.mjs --performance",
-    "test:soak": "node test/soak.mjs",
-    "coverage": "c8 --all --include=src/** --exclude-after-remap --reporter=text --reporter=json-summary npm test"
+  "main": "./lib/index.js",
+  "engines": {
+    "inkdrop": ">=6.5.0 <7.0.0"
   },
-  "devDependencies": {
-    "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
-    "c8": "10.1.3",
-    "esbuild": "0.28.0",
-    "fast-check": "4.11.1",
-    "playwright-core": "1.58.2",
-    "pyodide": "0.29.3",
-    "quickjs-emscripten-core": "0.32.0",
-    "react": "18.3.1",
-    "react-dom": "18.3.1",
-    "react-test-renderer": "18.3.1",
-    "semver": "7.8.6",
-    "tar": "8.1.12"
-  }
+  "files": [
+    "lib",
+    "styles",
+    "licenses",
+    "README.md",
+    "LICENSE.md"
+  ]
 }
