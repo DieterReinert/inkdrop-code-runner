@@ -1,7 +1,3 @@
-# Keep the lockfile and files copied verbatim into both releases byte-stable.
-/package-lock.json text eol=crlf
-/README.md text eol=crlf
-/LICENSE.md text eol=crlf
-/styles/code-runner.css text eol=crlf
-/licenses/** text eol=lf
-/src/modern/assets.js text eol=lf
+# Keep the upstream loader hashes intact on Windows checkouts.
+* -text
+.gitattributes export-ignore
