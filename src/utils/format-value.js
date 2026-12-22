@@ -1,37 +1,42 @@
-const util = require('node:util')
+const MAX_TEXT = 65536
+const TRUNCATED = '[Output truncated]'
 
-function formatValue(value) {
-  if (typeof value === 'string') return value
-  if (value instanceof Error) {
-    return value.stack || value.message || String(value)
-  }
-
-  return util.inspect(value, {
-    colors: false,
-    depth: 4,
-    breakLength: 80,
-    maxArrayLength: 100,
-    maxStringLength: 10_000
-  })
+function prefix(text, length) {
+  return text.slice(0, length).replace(/[\uD800-\uDBFF]$/, '')
 }
 
-function serializeError(error) {
-  if (error instanceof Error) {
-    return {
-      name: error.name,
-      message: error.message,
-      stack: error.stack
+export function boundedText(text) {
+  return text.length > MAX_TEXT ? `${prefix(text, MAX_TEXT)}\n${TRUNCATED}` : text
+}
+
+export function limitOutput(send) {
+  let remaining = MAX_TEXT
+  let count = 0
+  function emit(message) {
+    if (emit.full) return
+    const text = message.text ?? ''
+    if (count < 200 && text.length <= remaining) {
+      count++
+      remaining -= text.length
+      send(message)
+      return
     }
+    emit.full = true
+    if (count < 200 && remaining) send({ ...message, text: prefix(text, remaining) })
+    send({ type: 'stderr', text: TRUNCATED })
   }
-
-  return {
-    name: 'Error',
-    message: formatValue(error),
-    stack: null
-  }
+  emit.full = false
+  return emit
 }
 
-module.exports = {
-  formatValue,
-  serializeError
+export function serializeError(error) {
+  try {
+    return {
+      name: boundedText(String(error?.name || 'Error')),
+      message: boundedText(String(error?.message || error || 'Execution failed.')),
+      stack: typeof error?.stack === 'string' ? boundedText(error.stack) : null
+    }
+  } catch {
+    return { name: 'Error', message: 'Could not format the thrown value.', stack: null }
+  }
 }

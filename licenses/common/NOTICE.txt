@@ -1,0 +1,112 @@
+Code Runner — Python runtime notices and source code
+
+Pyodide 0.29.3
+--------------
+The Pyodide portions of the JavaScript loaders (pyodide.js or pyodide.mjs,
+and pyodide.asm.js), pyodide.asm.wasm and python_stdlib.zip, including the
+pyodide and _pyodide modules, are subject to the Mozilla Public License,
+version 2.0. See MPL-2.0.txt. This also covers Hiwire and the Pyodide
+recipes project. The other software listed below has its own terms.
+
+You can obtain the corresponding Source Code Form under MPL 2.0, free of
+charge, from the following upstream source archives:
+
+  Pyodide (npm 0.29.3, including build scripts and patches)
+  https://codeload.github.com/pyodide/pyodide/tar.gz/72e3c78d53a32a76e0aca7443ad24e5cae1042d3
+  Hiwire (libhiwire, linked into the Python runtime)
+  https://codeload.github.com/pyodide/hiwire/tar.gz/6a1e67280a15d929ebeceee54a6358c9c8d5f697
+  Pyodide recipes (package index sources)
+  https://codeload.github.com/pyodide/pyodide-recipes/tar.gz/refs/tags/0.29-20260116
+
+MPL-2.0.txt is the LICENSE from all three projects. Pyodide's Makefile.envs
+and cpython/Makefile pin the runtime dependencies. The original distribution:
+  https://registry.npmjs.org/pyodide/-/pyodide-0.29.3.tgz
+
+pyodide-lock.json matches the following index byte for byte. Its info.version
+field (0.28.0.dev0) is not the runtime version. Listing a package in this
+index does not include its wheel in Code Runner. These notices do not cover
+packages downloaded or installed separately.
+  https://github.com/pyodide/pyodide-recipes/releases/download/0.29-20260116/pyodide-lock.json
+
+Both loader source maps identify ports of StackFrame and ErrorStackParser.
+Their shared MIT notice is in stackframe.txt, from Pyodide's vendored copy:
+  https://github.com/pyodide/pyodide/blob/0.29.3/src/js/vendor/stackframe/LICENSE
+
+CPython 3.13.2 and standard library
+---------------------------------
+Copyright (c) 2001-2024 Python Software Foundation; All Rights Reserved
+Copyright (c) 2000 BeOpen.com.
+Copyright (c) 1995-2001 Corporation for National Research Initiatives.
+Copyright (c) 1991-1995 Stichting Mathematisch Centrum, Amsterdam.
+
+Pyodide builds CPython for wasm32/Emscripten and packages a subset of its
+standard library. Pyodide's patches expose a startup entry point, adjust
+ctypes, integer width, time-zone warnings and Wasm calls, and adapt imports,
+method lookup and JSON encoding for JavaScript interoperation. See:
+  https://github.com/pyodide/pyodide/tree/0.29.3/cpython/patches
+  https://www.python.org/ftp/python/3.13.2/Python-3.13.2.tgz
+
+The following texts come from that CPython source release:
+
+  CPython.txt — LICENSE, including the PSF and historical agreements.
+  CPython-incorporated.txt — selected complete sections of Doc/license.rst
+    for incorporated software (including libmpdec 2.5.1, mimalloc, uvloop
+    portions of asyncio, Mersenne Twister, SipHash, dtoa and cfuhash).
+  CPython-source-notices.txt — additional notices from the named files in
+    the source release, including the HACL* and BLAKE2 implementations and
+    standard library modules. Module-specific notices also remain in the ZIP.
+  expat.txt — Modules/expat/COPYING, for Expat 2.6.4.
+
+tomli.txt contains the MIT terms for Taneli Hukkinen's tomllib code. The
+license text comes from Tomli 2.0.1, not a separately packaged Tomli wheel:
+  https://github.com/hukkin/tomli/blob/2.0.1/LICENSE
+
+Apache-2.0.txt applies to the Apache-licensed portions of CPython, including
+the HACL* support headers, profile.py and pstats.py. See also the attribution
+in wsgiref/validate.py, (c) 2005 Ian Bicking and contributors.
+  https://www.apache.org/licenses/LICENSE-2.0.txt
+
+CC0-1.0.txt contains the public domain dedication used for BLAKE2 and
+Doug Lea's dlmalloc in the Emscripten runtime.
+  https://creativecommons.org/publicdomain/zero/1.0/legalcode.txt
+
+Unicode-3.0.txt covers Unicode data, including the Unicode 15.1.0 database
+used by CPython (© 2023 Unicode®, Inc.). The Unicode license URL is updated
+in place; the included Unicode License v3 snapshot has SHA-256
+e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96.
+  https://www.unicode.org/Public/15.1.0/ucd/ReadMe.txt
+  https://www.unicode.org/license.txt
+
+Native libraries and JavaScript support
+---------------------------------------
+libffi.txt and libffi-source-notices.txt: libffi LICENSE and notices from
+the indicated files under src/, including the wasm32 port used by ctypes.
+  https://github.com/libffi/libffi/tree/f08493d249d2067c8b3207ba46693dd858f95db3
+
+zlib.txt and bzip2.txt: zlib 1.3.1 and libbzip2 1.0.6, as pinned by
+Emscripten's tools/ports/zlib.py and tools/ports/bzip2.py. The runtime also
+credits deflate 1.3.1 Copyright 1995-2024 Jean-loup Gailly and Mark Adler,
+and inflate 1.3.1 Copyright 1995-2024 Mark Adler.
+  https://github.com/madler/zlib/blob/v1.3.1/LICENSE
+  https://github.com/emscripten-ports/bzip2/blob/1.0.6/LICENSE
+
+Emscripten 4.0.9 provides JavaScript and Wasm runtime support. Pyodide
+patches Emscripten's symbol handling, dynamic linking and promise ordering.
+  https://github.com/pyodide/pyodide/tree/0.29.3/emsdk/patches
+  https://github.com/emscripten-core/emscripten/tree/4.0.9
+
+License files from that Emscripten release (paths relative to its root):
+
+  emscripten.txt — LICENSE, including the Node.js path code notice.
+  mini-lz4.txt — notice from third_party/mini-lz4.js in pyodide.asm.js.
+  musl.txt — system/lib/libc/musl/COPYRIGHT.
+  musl-source-notices.txt — additional notices from the indicated files
+    under system/lib/libc/musl/src/.
+  compiler-rt.txt, libcxx.txt, libcxxabi.txt and libunwind.txt — each
+    system/lib/<name>/LICENSE.TXT, including the LLVM exceptions.
+
+Scope: these notices identify the runtime components from the published
+artifacts, source maps, embedded build settings and upstream build recipes.
+They include some library-wide notices conservatively. The npm packages
+do not provide a complete object-by-object link map; the exact subset of
+library functions retained in the optimized Wasm binaries is not known.

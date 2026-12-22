@@ -1,122 +1,21 @@
-const path = require('node:path')
-const { loadPyodide } = require('pyodide')
-const { attachJsonLineStream, writeJsonLine } = require('./utils/json-lines')
-const { formatValue, serializeError } = require('./utils/format-value')
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { join } from 'node:path'
+import { createPython } from './python.js'
+import { hashes } from './utils/asset-hashes.js'
+import { serveProcess } from './utils/json-lines.js'
 
-let currentRequestId = null
-let pyodidePromise = null
-
-function respond(payload) {
-  writeJsonLine(process.stdout, payload)
-}
-
-function sendStream(type, text) {
-  if (!currentRequestId || !text) return
-
-  respond({
-    type,
-    requestId: currentRequestId,
-    text
-  })
-}
-
-function normalizePythonResult(value) {
-  if (value == null) return ''
-
-  if (typeof value.toJs === 'function') {
-    try {
-      const convertedValue = value.toJs({ dict_converter: Object.fromEntries })
-      return formatValue(convertedValue)
-    } catch (_error) {
-      return formatValue(String(value))
-    } finally {
-      value.destroy?.()
+serveProcess(async () => {
+  const indexURL = join(__dirname, 'pyodide')
+  // An incomplete stdlib can abort Emscripten before it reports a useful error.
+  for (const name of ['pyodide.js', 'pyodide.asm.js', 'pyodide.asm.wasm', 'python_stdlib.zip', 'pyodide-lock.json']) {
+    const bytes = readFileSync(join(indexURL, name))
+    if (createHash('sha256').update(bytes).digest('hex') !== hashes[name]) {
+      throw new Error(`Incorrect ${name}. Reinstall Code Runner.`)
     }
   }
-
-  return formatValue(value)
-}
-
-async function getPyodide() {
-  if (pyodidePromise) return pyodidePromise
-
-  pyodidePromise = (async () => {
-    const pyodidePackageDir = path.dirname(require.resolve('pyodide/package.json'))
-    const pyodide = await loadPyodide({
-      indexURL: pyodidePackageDir,
-      stdout: message => sendStream('stdout', message),
-      stderr: message => sendStream('stderr', message)
-    })
-
-    respond({ type: 'ready' })
-    return pyodide
-  })()
-
-  return pyodidePromise
-}
-
-process.stdin.resume()
-
-async function executeCode({ requestId, code }) {
-  const pyodide = await getPyodide()
-  const startedAt = Date.now()
-  currentRequestId = requestId
-  let globals = null
-
-  try {
-    globals = pyodide.runPython('dict()')
-    const result = await pyodide.runPythonAsync(String(code || ''), { globals })
-
-    respond({
-      type: 'result',
-      requestId,
-      resultText: normalizePythonResult(result),
-      durationMs: Date.now() - startedAt
-    })
-  } catch (error) {
-    const serializedError = serializeError(error)
-
-    respond({
-      type: 'error',
-      requestId,
-      ...serializedError
-    })
-  } finally {
-    globals?.destroy?.()
-    currentRequestId = null
-  }
-}
-
-attachJsonLineStream(
-  process.stdin,
-  message => {
-    if (message.type === 'execute') {
-      executeCode(message).catch(error => {
-        const serializedError = serializeError(error)
-        respond({
-          type: 'error',
-          requestId: message.requestId,
-          ...serializedError
-        })
-      })
-    }
-  },
-  error => {
-    respond({
-      type: 'error',
-      requestId: currentRequestId,
-      ...serializeError(error)
-    })
-  }
-)
-
-getPyodide().catch(error => {
-  respond({
-    type: 'error',
-    requestId: null,
-    ...serializeError(error)
-  })
-  setImmediate(() => {
-    process.exit(1)
-  })
+  const { loadPyodide } = createRequire(__filename)('./pyodide/pyodide.js')
+  const pyodide = await loadPyodide({ indexURL, packageBaseUrl: indexURL, jsglobals: Object.create(null) })
+  return createPython(pyodide)
 })
