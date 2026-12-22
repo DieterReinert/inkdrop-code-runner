@@ -1,0 +1,13 @@
+Code Runner — Node.js Python loader notices
+
+The legacy distribution uses the unchanged CommonJS loader (pyodide.js)
+and pyodide.asm.js from Pyodide 0.29.3. See the shared NOTICE.txt for
+the upstream source and MPL-2.0.txt for its license.
+
+The loader references ws for Node.js WebSockets. Neither ws nor its optional
+native add-ons are bundled here. For reference, ws.txt contains the MIT
+notice for ws 8.20.0, the version resolved by the development lockfile.
+
+  https://github.com/websockets/ws/tree/8.20.0
+  https://github.com/websockets/ws/blob/8.20.0/LICENSE
+  https://registry.npmjs.org/ws/-/ws-8.20.0.tgz

@@ -1,23 +1,23 @@
-const path = require('node:path')
-const vm = require('node:vm')
-const { createRequire } = require('node:module')
-const { formatValue, serializeError } = require('./utils/format-value')
-const { writeJsonLine } = require('./utils/json-lines')
+import { createRequire } from 'node:module'
+import path from 'node:path'
+import { inspect } from 'node:util'
+import vm from 'node:vm'
+import { serveProcess } from './utils/json-lines.js'
 
-function respond(payload) {
-  writeJsonLine(process.stdout, payload)
+function formatValue(value) {
+  if (typeof value === 'string') return value
+  if (value instanceof Error) return value.stack || value.message || String(value)
+  return inspect(value, {
+    colors: false, depth: 4, breakLength: 80, maxArrayLength: 100, maxStringLength: 10_000
+  })
 }
 
-function createConsole() {
+function createConsole(emit) {
   const methods = ['log', 'info', 'warn', 'error', 'debug']
 
   return methods.reduce((consoleObject, method) => {
     consoleObject[method] = (...args) => {
-      respond({
-        type: 'log',
-        level: method,
-        text: args.map(formatValue).join(' ')
-      })
+      if (!emit.full) emit({ type: 'log', level: method, text: args.map(formatValue).join(' ') })
     }
     return consoleObject
   }, {})
@@ -37,24 +37,14 @@ function createProcessProxy() {
   })
 }
 
-async function main() {
-  const chunks = []
-
-  for await (const chunk of process.stdin) {
-    chunks.push(chunk)
-  }
-
-  const payload = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')
-  const code = String(payload.code || '')
-  const startedAt = Date.now()
-
+async function execute(code, emit) {
   const codeFilename = path.join(process.cwd(), 'inkdrop-code-runner.js')
   const localRequire = createRequire(codeFilename)
   const moduleReference = { exports: {} }
   const initialExports = moduleReference.exports
 
   const sandbox = {
-    console: createConsole(),
+    console: createConsole(emit),
     require: localRequire,
     module: moduleReference,
     exports: moduleReference.exports,
@@ -79,39 +69,14 @@ async function main() {
   const context = vm.createContext(sandbox)
   const script = new vm.Script(`(async () => {\n${code}\n})()`, {
     filename: 'inkdrop-code-runner.js',
-    displayErrors: true
+    lineOffset: -1
   })
 
-  try {
-    const result = await script.runInContext(context)
-    const exportedValue =
-      moduleReference.exports !== initialExports ||
-      Object.keys(moduleReference.exports || {}).length > 0
-        ? moduleReference.exports
-        : undefined
-    const finalValue =
-      result === undefined ? exportedValue : result
-
-    respond({
-      type: 'result',
-      resultText: finalValue === undefined ? '' : formatValue(finalValue),
-      durationMs: Date.now() - startedAt
-    })
-  } catch (error) {
-    const serializedError = serializeError(error)
-    respond({
-      type: 'error',
-      ...serializedError
-    })
-    process.exitCode = 1
-  }
+  const result = await script.runInContext(context)
+  if (result !== undefined) return formatValue(result)
+  const exported = moduleReference.exports
+  if (exported === initialExports && !Object.keys(exported).length) return ''
+  return exported === undefined ? '' : formatValue(exported)
 }
 
-main().catch(error => {
-  const serializedError = serializeError(error)
-  respond({
-    type: 'error',
-    ...serializedError
-  })
-  process.exitCode = 1
-})
+serveProcess(() => execute)
